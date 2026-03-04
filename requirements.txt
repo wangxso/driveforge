@@ -1,0 +1,7 @@
+# DriveForge – install from repo root: pip install -r requirements.txt
+# Then set PYTHONPATH=. and run: uvicorn orchestrator.app.main:app --port 8000
+
+-r orchestrator/requirements.txt
+-r db/requirements.txt
+-r scene_parser/requirements.txt
+-r scenario_builder/requirements.txt

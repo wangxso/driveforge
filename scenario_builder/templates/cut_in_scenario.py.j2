@@ -1,0 +1,33 @@
+"""
+Generated cut-in / junction scenario. Compatible with ScenarioRunner pattern.
+Map: {{ dsl.map }}, Ego: {{ dsl.ego.get('speed', 40) }} km/h, Rain: {{ dsl.weather.get('rain', 0) if dsl.weather else 0 }}
+"""
+# Placeholder values for ScenarioRunner / CARLA - replace with actual API when integrating
+SCENARIO_MAP = "{{ dsl.map }}"
+EGO_SPEED = {{ dsl.ego.get('speed', 40) }}
+TRIGGER_DISTANCE = {{ dsl.actors[0].get('trigger_distance', 15) if dsl.actors else 15 }}
+RAIN = {{ dsl.weather.get('rain', 0) if dsl.weather else 0 }}
+ACTORS_SPEC = {{ dsl.actors | tojson }}
+
+# TrafficManager params from traffic_flow
+TRAFFIC_DENSITY = {{ dsl.traffic_flow.get('density', 0.3) if dsl.traffic_flow else 0.3 }}
+TRAFFIC_AGGRESSIVENESS = {{ dsl.traffic_flow.get('aggressiveness', 0) if dsl.traffic_flow else 0 }}
+
+# Sensor disturbance
+SENSOR_CAMERA_BLUR = {{ dsl.sensor_disturbance.get('camera_blur', 0) if dsl.sensor_disturbance else 0 }}
+SENSOR_LIDAR_DROPOUT = {{ dsl.sensor_disturbance.get('lidar_dropout', 0) if dsl.sensor_disturbance else 0 }}
+SENSOR_GPS_BIAS = {{ dsl.sensor_disturbance.get('gps_bias', 0) if dsl.sensor_disturbance else 0 }}
+
+def get_config():
+    return {
+        "map": SCENARIO_MAP,
+        "ego_speed": EGO_SPEED,
+        "trigger_distance": TRIGGER_DISTANCE,
+        "weather_rain": RAIN,
+        "actors": ACTORS_SPEC,
+        "traffic_density": TRAFFIC_DENSITY,
+        "traffic_aggressiveness": TRAFFIC_AGGRESSIVENESS,
+        "camera_blur": SENSOR_CAMERA_BLUR,
+        "lidar_dropout": SENSOR_LIDAR_DROPOUT,
+        "gps_bias": SENSOR_GPS_BIAS,
+    }

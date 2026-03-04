@@ -1,0 +1,57 @@
+# DriveForge Generated Scenario using miniTSC template: ego_drive_with_oncoming_vehicle
+# Risk category: left_turn_oncoming_conflict
+
+import "$FTX/env/basic/exe_platforms/carla_ssp/config/0_9_15/carla_config.osc"
+import "$OSC2LIB/scenarios/oncoming_vehicle/ego_drive_with_oncoming_vehicle/ego_drive_with_oncoming_vehicle_top.osc"
+
+extend test_config:
+    set map = "$OSC2LIB/maps/Town05.xodr"
+
+scenario sut.left_turn_oncoming_conflict inherits project_base_scenario:
+    keep(default scenario_str_generic == "left_turn_oncoming_conflict")
+    keep(requested_cruise_speed in [20..120]kph)
+
+    npc_1: vehicle
+    npc_2: vehicle
+
+    do serial():
+        warmup_phase: parallel(overlap: equal):
+            sut.car.drive() with:
+                keep_lane(run_mode: best_effort)
+                speed(30kph, run_mode: best_effort)
+            npc_1.drive() with:
+                keep_lane(run_mode: best_effort)
+            npc_2.drive() with:
+                keep_lane(run_mode: best_effort)
+        with: duration([2..4]s, run_mode: best_effort)
+
+        oncoming_phase_1: sut.ego_drive_with_oncoming_vehicle() with:
+            keep(it.oncoming_vehicle == self.npc_1)
+            keep(it.gen_ego_speed_at_essence_start == 30kph)
+            keep(it.gen_oncoming_vehicle_speed_during_essence == 50kph)
+            keep(it.gen_dist_between_vehicles_at_essence_start == 35m)
+
+        oncoming_phase_2: sut.ego_drive_with_oncoming_vehicle() with:
+            keep(it.oncoming_vehicle == self.npc_2)
+            keep(it.gen_ego_speed_at_essence_start == 30kph)
+            keep(it.gen_oncoming_vehicle_speed_during_essence == 50kph)
+            keep(it.gen_dist_between_vehicles_at_essence_start == 25m)
+
+        post_phase: parallel(overlap: equal):
+            sut.car.drive() with:
+                keep_lane(run_mode: best_effort)
+                keep_speed(run_mode: best_effort)
+            npc_1.drive() with:
+                keep_lane(run_mode: best_effort)
+                keep_speed(run_mode: best_effort)
+            npc_2.drive() with:
+                keep_lane(run_mode: best_effort)
+                keep_speed(run_mode: best_effort)
+        with: duration([3..5]s, run_mode: best_effort)
+
+
+extend top.main:
+    do sut.left_turn_oncoming_conflict()
+
+extend test_config:
+    set test_name = "left_turn_oncoming_conflict"

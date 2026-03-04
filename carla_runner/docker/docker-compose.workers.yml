@@ -1,0 +1,23 @@
+# Optional: multiple CARLA worker containers. Uncomment when CARLA image is ready.
+# version: "3.8"
+# services:
+#   carla-worker-1:
+#     build:
+#       context: ../..
+#       dockerfile: carla_runner/docker/Dockerfile
+#     environment:
+#       CARLA_PORT: 2000
+#       GPU_DEVICE: "0"
+#     runtime: nvidia
+#     ports:
+#       - "2000-2001:2000-2001"
+#   carla-worker-2:
+#     build:
+#       context: ../..
+#       dockerfile: carla_runner/docker/Dockerfile
+#     environment:
+#       CARLA_PORT: 2002
+#       GPU_DEVICE: "1"
+#     runtime: nvidia
+#     ports:
+#       - "2002-2003:2002-2003"

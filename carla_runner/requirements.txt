@@ -1,0 +1,13 @@
+# CARLA dependencies
+# Install carla wheel from: https://github.com/carla-simulator/carla/releases
+# Example: pip install carla-0.9.14-cp38-cp38-linux_x86_64.whl
+#
+# For real CARLA mode:
+# carla>=0.9.14
+#
+# For ScenarioRunner integration:
+# py-trees>=0.8
+# networkx>=2.5
+# shapely>=1.7
+
+# Note: carla package is optional - system works in simulate mode without it

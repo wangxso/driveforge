@@ -1,0 +1,47 @@
+# DriveForge Generated Scenario using miniTSC template: vehicle_cut_in
+# Risk category: highway_cut_in
+
+import "$FTX/env/basic/exe_platforms/carla_ssp/config/0_9_15/carla_config.osc"
+import "$OSC2LIB/scenarios/vehicle_cut_in/vehicle_cut_in/vehicle_cut_in_top.osc"
+
+extend test_config:
+    set map = "$OSC2LIB/maps/Town04.xodr"
+
+scenario sut.highway_cut_in inherits project_base_scenario:
+    keep(default scenario_str_generic == "highway_cut_in")
+    keep(requested_cruise_speed in [20..120]kph)
+
+    npc_1: vehicle
+
+    do serial():
+        warmup_phase: parallel(overlap: equal):
+            sut.car.drive() with:
+                keep_lane(run_mode: best_effort)
+                speed(100kph, run_mode: best_effort)
+            npc_1.drive() with:
+                keep_lane(run_mode: best_effort)
+        with: duration([2..4]s, run_mode: best_effort)
+
+        cut_in_phase_1: vehicle_cut_in() with:
+            keep(it.cut_in_vehicle == self.npc_1)
+            keep(it.gen_ego_speed_at_essence_start == 100kph)
+            keep(it.gen_cut_in_vehicle_side_at_essence_start == left)
+            keep(it.gen_cut_in_vehicle_speed_at_essence_start == 90kph)
+            keep(it.gen_cut_in_vehicle_time_gap_at_essence_start in [1..3]s)
+            keep(it.gen_cut_in_vehicle_time_gap_at_essence_end in [0.5..2]s)
+
+        post_phase: parallel(overlap: equal):
+            sut.car.drive() with:
+                keep_lane(run_mode: best_effort)
+                keep_speed(run_mode: best_effort)
+            npc_1.drive() with:
+                keep_lane(run_mode: best_effort)
+                keep_speed(run_mode: best_effort)
+        with: duration([3..5]s, run_mode: best_effort)
+
+
+extend top.main:
+    do sut.highway_cut_in()
+
+extend test_config:
+    set test_name = "highway_cut_in"

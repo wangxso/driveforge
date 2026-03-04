@@ -1,0 +1,50 @@
+"""
+Generated scenario from DriveForge DSL. Do not edit by hand.
+Map: {{ dsl.map }}, Ego speed: {{ dsl.ego.get('speed', 40) }}
+"""
+import py_trees
+from scenario_runner.scenario_manager.scenario_manager import ScenarioManager
+from scenario_runner.scenario_manager.timer import GameTime
+from scenario_runner.scenario_runner import ScenarioRunner
+
+# Scenario config from DSL
+SCENARIO_MAP = "{{ dsl.map }}"
+SCENARIO_JUNCTION = {{ dsl.junction | default(true) }}
+EGO_SPEED_KMH = {{ dsl.ego.get('speed', 40) }}
+WEATHER_RAIN = {{ dsl.weather.get('rain', 0) if dsl.weather else 0 }}
+WEATHER_CLOUDINESS = {{ dsl.weather.get('cloudiness', 0) if dsl.weather else 0 }}
+
+# Actors from DSL
+ACTORS = [
+{% for a in dsl.actors %}
+    {
+        "type": "{{ a.type }}",
+        "relative_position": "{{ a.get('relative_position', 'left') }}",
+        "behavior": "{{ a.get('behavior', 'sudden_right_turn') }}",
+        "trigger_distance": {{ a.get('trigger_distance', 15) }},
+    },
+{% endfor %}
+]
+
+# Traffic flow (optional)
+TRAFFIC_DENSITY = {{ dsl.traffic_flow.get('density', 0.3) if dsl.traffic_flow else 0.3 }}
+TRAFFIC_AGGRESSIVENESS = {{ dsl.traffic_flow.get('aggressiveness', 0.0) if dsl.traffic_flow else 0.0 }}
+
+# Sensor disturbance (optional)
+SENSOR_CAMERA_BLUR = {{ dsl.sensor_disturbance.get('camera_blur', 0) if dsl.sensor_disturbance else 0 }}
+SENSOR_LIDAR_DROPOUT = {{ dsl.sensor_disturbance.get('lidar_dropout', 0) if dsl.sensor_disturbance else 0 }}
+SENSOR_GPS_BIAS = {{ dsl.sensor_disturbance.get('gps_bias', 0) if dsl.sensor_disturbance else 0 }}
+
+
+def get_trigger_distance():
+    """First actor trigger distance for InTriggerDistanceToVehicle."""
+    return ACTORS[0]["trigger_distance"] if ACTORS else 15
+
+
+def build_behavior_tree(actor_ref, ego_ref):
+    """Build behavior tree for first actor (e.g. trigger then maneuver)."""
+    root = py_trees.composites.Sequence("Behavior")
+    trigger = py_trees.leaves.Wait("InTriggerDistance")
+    # In real ScenarioRunner: InTriggerDistanceToVehicle(actor_ref, ego_ref, get_trigger_distance())
+    root.add_child(trigger)
+    return root

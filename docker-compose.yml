@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: driveforge
+      POSTGRES_PASSWORD: driveforge
+      POSTGRES_DB: driveforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U driveforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: orchestrator/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://driveforge:driveforge@postgres:5432/driveforge
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DOUBAO_API_KEY: ${DOUBAO_API_KEY:-}
+      ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
+      CARLA_HOST: ${CARLA_HOST:-carla}
+      CARLA_PORT: ${CARLA_PORT:-2000}
+      CARLA_MODE: ${CARLA_MODE:-simulate}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./scene_parser:/app/scene_parser
+      - ./scenario_builder:/app/scenario_builder
+      - ./carla_runner:/app/carla_runner
+      - ./risk_engine:/app/risk_engine
+      - ./disturbances:/app/disturbances
+      - ./db:/app/db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - orchestrator
+
+  # Optional: CARLA headless workers (uncomment and build when CARLA image is ready)
+  # carla-worker-1:
+  #   image: carla-scenario-runner:0.9.14
+  #   environment:
+  #     CARLA_PORT: 2000
+  #     GPU_DEVICE: "0"
+  #   runtime: nvidia
+  #   ports:
+  #     - "2000-2002:2000-2002"
+
+volumes:
+  postgres_data: {}
